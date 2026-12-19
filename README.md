@@ -33,10 +33,46 @@ To develop a C program using the static storage class in a function with a param
 ### Step 8:
   Stop
 # Program:
-# Output:
-# Result: 
-Thus, the program was implemented and executed successfully, and the required output was obtained.
 
+```c
+#include <stdio.h>
+
+void display(int n) {
+    static float base = 100.25f;
+    printf("%.2f", base + n);
+    base += 100.25f;
+}
+
+int main(void) {
+    int input;
+    printf("Enter an integer: ");
+    if (scanf("%d", &input) != 1) return 1;
+    for (int i = 0; i < 5; ++i) {
+        if (i) printf("  ");
+        display(input);
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+# Output:
+
+Sample input
+
+```text
+1
+```
+
+Program output
+
+```text
+Enter an integer: 101.25  201.50  301.75  402.00  502.25
+```
+
+# Result:
+
+Demonstrated that a static variable retains its value between function calls. The stated increment of 100.25 produces 502.25 on the fifth call for input 1; the exercise table lists 502.75.
 
 # 19AI304-Fundamentals-of-C-Programming-2025-Odd-M6
 # IAPR-6- Module 6 - FoC
@@ -79,9 +115,59 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 11:
   Stop
 # Program:
+
+```c
+#include <stdio.h>
+
+long long add(int a, int b) { return (long long)a + b; }
+long long subtract(int a, int b) { return (long long)a - b; }
+long long multiply(int a, int b) { return (long long)a * b; }
+long long divide(int a, int b) { return (long long)a / b; }
+
+int main(void) {
+    int a, b, choice;
+    long long (*operation)(int, int);
+    printf("Enter two integers: ");
+    if (scanf("%d%d", &a, &b) != 2) return 1;
+    puts("1. Add\n2. Subtract\n3. Multiply\n4. Divide");
+    printf("Enter choice: ");
+    if (scanf("%d", &choice) != 1) return 1;
+    switch (choice) {
+        case 1: operation = add; break;
+        case 2: operation = subtract; break;
+        case 3: operation = multiply; break;
+        case 4:
+            if (b == 0) { puts("Division by zero."); return 1; }
+            operation = divide; break;
+        default: puts("Invalid choice."); return 1;
+    }
+    printf("Result = %lld\n", operation(a, b));
+    return 0;
+}
+```
+
 # Output:
-# Result: 
-Thus, the program was implemented and executed successfully, and the required output was obtained.
+
+Sample input
+
+```text
+12 4
+4
+```
+
+Program output
+
+```text
+Enter two integers: 1. Add
+2. Subtract
+3. Multiply
+4. Divide
+Enter choice: Result = 3
+```
+
+# Result:
+
+Performed the selected arithmetic operation using a function pointer.
 
 # 19AI304-Fundamentals-of-C-Programming-2025-Odd-M6
 # IAPR-6- Module 6 - FoC
@@ -123,10 +209,74 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
-# Output:
-# Result: 
-Thus, the program was implemented and executed successfully, and the required output was obtained.
 
+```c
+#include <stdio.h>
+#include <string.h>
+
+struct employee {
+    int number;
+    char name[80];
+    double salary;
+};
+
+int main(void) {
+    struct employee staff[100];
+    int n;
+    printf("Enter number of employees: ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) return 1;
+    for (int i = 0; i < n; ++i) {
+        printf("Employee number: ");
+        if (scanf("%d", &staff[i].number) != 1) return 1;
+        printf("Name: ");
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF) {}
+        if (!fgets(staff[i].name, sizeof staff[i].name, stdin)) return 1;
+        staff[i].name[strcspn(staff[i].name, "\n")] = '\0';
+        printf("Salary: ");
+        if (scanf("%lf", &staff[i].salary) != 1 ||
+            !(staff[i].salary >= 0)) return 1;
+    }
+    double high = staff[0].salary;
+    for (int i = 1; i < n; ++i)
+        if (staff[i].salary > high) high = staff[i].salary;
+    puts("Highest salary employee(s):");
+    for (int i = 0; i < n; ++i)
+        if (staff[i].salary == high)
+            printf("%d  %s  %.2f\n", staff[i].number,
+                   staff[i].name, staff[i].salary);
+    return 0;
+}
+```
+
+# Output:
+
+Sample input
+
+```text
+3
+101
+Anita Rao
+50000
+102
+Ravi Shah
+62000
+103
+Meera Sen
+62000
+```
+
+Program output
+
+```text
+Enter number of employees: Employee number: Name: Salary: Employee number: Name: Salary: Employee number: Name: Salary: Highest salary employee(s):
+102  Ravi Shah  62000.00
+103  Meera Sen  62000.00
+```
+
+# Result:
+
+Stored employee details and displayed every employee tied for the highest salary.
 
 # 19AI304-Fundamentals-of-C-Programming-2025-Odd-M6
 # IAPR-6- Module 6 - FoC
@@ -166,10 +316,100 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9:
   Stop
 # Program:
-# Output:
-# Result: 
-Thus, the program was implemented and executed successfully, and the required output was obtained.
 
+```c
+#include <stdio.h>
+
+typedef struct {
+    int day, month, year;
+} Date;
+
+typedef struct {
+    Date current, birth;
+    int years, months, days;
+} Age;
+
+int monthDays(int month, int year) {
+    int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2 && (year % 400 == 0 ||
+        (year % 4 == 0 && year % 100 != 0))) return 29;
+    return days[month - 1];
+}
+
+int valid(Date d) {
+    return d.year >= 1 && d.year <= 9999 && d.month >= 1 &&
+           d.month <= 12 && d.day >= 1 &&
+           d.day <= monthDays(d.month, d.year);
+}
+
+int before(Date a, Date b) {
+    if (a.year != b.year) return a.year < b.year;
+    if (a.month != b.month) return a.month < b.month;
+    return a.day < b.day;
+}
+
+Date addMonths(Date d, int n) {
+    int total = (d.year - 1) * 12 + d.month - 1 + n;
+    Date r = {d.day, total % 12 + 1, total / 12 + 1};
+    int last = monthDays(r.month, r.year);
+    if (r.day > last) r.day = last;
+    return r;
+}
+
+void findAge(Age *a) {
+    int months = (a->current.year - a->birth.year) * 12 +
+                 a->current.month - a->birth.month;
+    Date cursor = addMonths(a->birth, months);
+    if (before(a->current, cursor)) cursor = addMonths(a->birth, --months);
+    a->years = months / 12;
+    a->months = months % 12;
+    a->days = 0;
+    while (before(cursor, a->current)) {
+        ++a->days;
+        if (++cursor.day > monthDays(cursor.month, cursor.year)) {
+            cursor.day = 1;
+            if (++cursor.month > 12) { cursor.month = 1; ++cursor.year; }
+        }
+    }
+}
+
+int main(void) {
+    Age age;
+    printf("Enter birth date (DD/MM/YYYY): ");
+    if (scanf("%d/%d/%d", &age.birth.day, &age.birth.month,
+              &age.birth.year) != 3) return 1;
+    printf("Enter current date (DD/MM/YYYY): ");
+    if (scanf("%d/%d/%d", &age.current.day, &age.current.month,
+              &age.current.year) != 3) return 1;
+    if (!valid(age.birth) || !valid(age.current) ||
+        before(age.current, age.birth)) {
+        puts("Invalid dates."); return 1;
+    }
+    findAge(&age);
+    printf("Age = %d years, %d months, %d days\n",
+           age.years, age.months, age.days);
+    return 0;
+}
+```
+
+# Output:
+
+Sample input
+
+```text
+15/08/2000
+19/12/2026
+```
+
+Program output
+
+```text
+Enter birth date (DD/MM/YYYY): Enter current date (DD/MM/YYYY): Age = 26 years, 4 months, 4 days
+```
+
+# Result:
+
+Calculated age in years, months and days by passing a structure pointer to a function.
 
 # 19AI304-Fundamentals-of-C-Programming-2025-Odd-M6
 # IAPR-6- Module 6 - FoC
@@ -202,8 +442,35 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
-# Output:
-# Result: 
-Thus, the program was implemented and executed successfully, and the required output was obtained.
 
+```c
+#include <stdio.h>
+
+union abc {
+    int a;
+    char b;
+};
+
+int main(void) {
+    union abc var;
+    union abc *ptr = &var;
+    ptr->a = 90;
+    printf("Integer = %d\n", ptr->a);
+    printf("Character = %c\n", (char)ptr->a);
+    return 0;
+}
+```
+
+# Output:
+
+Program output
+
+```text
+Integer = 90
+Character = Z
+```
+
+# Result:
+
+Stored an integer in a union and displayed it through a union pointer as an integer and as a converted character.
 
